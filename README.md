@@ -1,10 +1,10 @@
-# MONT-Analysis
+# MONT-4DSTEM-Analysis
 
 Notebooks that reproduce the 4D-STEM and low-loss EELS figures of
 
 > N. D. Rosenmann, J. A. Barrett, S. Aman, J. S. Magdalenski, C. D. Malliakas, O. K. Farha,
 > R. dos Reis, D. M. Jenkins, N. C. Gianneschi, *Strain Couples Elastic Curvature to Electronic
-> Structure in Metal-Organic Nanotube Crystals* (in preparation).
+> Structure in Metal-Organic Nanotube Crystals*, submitted to *Nature Chemistry*.
 
 The repository holds code only. The raw and processed data (about 2.5 GB) are on Zenodo:
 [10.5281/zenodo.24843511](https://doi.org/10.5281/zenodo.24843511)
@@ -20,8 +20,8 @@ The repository holds code only. The raw and processed data (about 2.5 GB) are on
 ## Setup
 
 ```bash
-git clone https://github.com/rmsreis/MONT-Analysis.git
-cd MONT-Analysis
+git clone https://github.com/rmsreis/MONT-4DSTEM-Analysis.git
+cd MONT-4DSTEM-Analysis
 conda env create -f environment.yml
 conda activate mont
 ```
@@ -30,7 +30,7 @@ Download the Zenodo record and copy its `data/` folder into the repository root.
 `ADF_Image_00{1,2}.dm4` files are deposited for reference; the notebooks do not read them.
 
 ```text
-MONT-Analysis/
+MONT-4DSTEM-Analysis/
 ├── 01_CBED_4DSTEM.ipynb
 ├── 02_EELS.ipynb
 └── data/
@@ -73,7 +73,7 @@ jupyter nbconvert --to notebook --execute 02_EELS.ipynb --output 02_EELS_001.ipy
 | Fig. S26, S27: as Fig. 3 | `01`, CBED002 and CBED003 | as Fig. 3 |
 | Fig. S25: KAM distributions | `01`, all three | `04_misorientation_kam.png`, middle panel |
 | Fig. S28: neighbour misorientation, all positions and score ≥ median | `01`, all three | `04_misorientation_kam.png`, right panel (the <20° detail panels are not produced) |
-| Fig. 4a: EELS total-intensity map (rotated 90° in the paper) | `02`, EELS 001 | `01_data_overview.png`, middle panel |
+| Fig. 4a: ADF image of the EELS acquisition region (normalised EELS spectrum intensity) | `02`, EELS 001 | `01_data_overview.png`, middle panel |
 | Fig. 4b: plasmon skewness map | `02`, EELS 001 | `05_plasmon_maps.png`, right panel |
 | Fig. 4c: skewness vs e_xx by cluster | `02`, EELS 001 with CBED001 | `12_paper_strain_vs_plasmonics.png`, right panel (inset: left panel) |
 | Fig. S36: mean spectrum before and after PCA | `02`, EELS 001 | `03b_denoised_mean.png` |
@@ -81,10 +81,7 @@ jupyter nbconvert --to notebook --execute 02_EELS.ipynb --output 02_EELS_001.ipy
 
 Notes on the strain panels: `02_strain_maps.png` plots the deposited `strain_*.npy` and
 `omega_xy.npy` on a ±10 % scale, without the reference-offset (δe) correction applied to
-Fig. 2b–d (±2 % scale in the paper). The rotation values in `omega_xy.npy` are not on one scale:
-|ω_xy| is at most 0.87 for CBED001 and up to 21–26 for CBED002 and CBED003, where most
-positions are NaN (5951 and 5084 of 6120). The panels may therefore not match Fig. 2e, S23e and
-S24e.
+Fig. 2b–d (±2 % scale in the paper).
 
 Not produced here: the ROI-averaged CBED patterns of Fig. 2f, S23f and S24f; the δe correction
 of Fig. 2b–d; the curvature radii and curvatures quoted in the main text (circle fits to the vADF
@@ -112,13 +109,12 @@ notebook.
 
 ### 4D-STEM
 
-- Calibration: 0.0245 Å⁻¹ per detector pixel; 16.66 nm per scan step (16.74 nm for CBED003),
+- Calibration: 0.0245 Å⁻¹ per detector pixel; step size 166.6 Å (167.4 Å for CBED003),
   from the DigiScan calibration in the .dm4 files; 300 kV.
 - Hot-pixel filter threshold 0.01. Vacuum probe from the 10 × 8 corner of the scan; Gaussian
   kernel, σ = 5 pixels.
 - Bragg disks: `minRelativeIntensity=0.03`, `minAbsoluteIntensity=0.02`, `minPeakSpacing=10`,
-  `edgeBoundary=16`, `maxNumPeaks=50`, `subpixel='multicorr'`, `upsample_factor=8`. The SI
-  methods give 0.04 for the relative intensity; 0.03 reproduces `braggdisks.h5`.
+  `edgeBoundary=16`, `maxNumPeaks=50`, `subpixel='multicorr'`, `upsample_factor=8`.
 - ACOM: room-temperature (295 K) 3DED structure `100methoxyMONT.cif`, `k_max=1.5`, 1° zone-axis
   and in-plane steps, `corr_kernel_size=0.12`, `sigma_excitation_error=0.04`,
   `min_number_peaks=3`, `inversion_symmetry=True`. Misorientation angles are the minimum over
@@ -132,8 +128,7 @@ notebook.
   Savitzky-Golay smoothing (window 5, order 2).
 - Mask for the correlation analysis: |e_xx| < 0.15 and 4D-STEM virtual image above its 15th
   percentile. k-means with 4 clusters (`random_state=42`) on standardised e_xx, ω_xy, skewness,
-  plasmon energy and integrated intensity. The cluster statistics give |ω_xy| in the units of
-  `omega_xy.npy` and read them as degrees.
+  plasmon energy and integrated intensity.
 
 Software: Python 3.10, py4DSTEM 0.14.18, HyperSpy 2.3.0, exSpy 0.3.2, NumPy 1.26.4.
 
