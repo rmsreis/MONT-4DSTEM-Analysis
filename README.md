@@ -26,8 +26,20 @@ conda env create -f environment.yml
 conda activate mont
 ```
 
-Download the Zenodo record and copy its `data/` folder into the repository root. The
-`ADF_Image_00{1,2}.dm4` files are deposited for reference; the notebooks do not read them.
+Zenodo does not keep folders, so download the record into a separate folder, build the `data/`
+folder there, and then move (or symlink) it into the repository root:
+
+```bash
+# in the folder with the downloaded Zenodo files
+mkdir -p data/raw data/cif
+mv CBED_00?.dm4 EELS_SI_00?.dm4 ADF_Image_00?.dm4 data/raw/
+mv 100methoxyMONT.cif data/cif/
+unzip processed.zip    # creates data/processed/CBED001, CBED002, CBED003
+```
+
+`outputs.zip` holds reference copies of the figures and is not needed to run the notebooks.
+`ADF_Image_001.dm4` and `ADF_Image_002.dm4` are identical copies of one ADF image; the
+notebooks do not read them.
 
 ```text
 MONT-4DSTEM-Analysis/
